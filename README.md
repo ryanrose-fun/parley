@@ -4,6 +4,10 @@ Parley lets a buyer set a budget for an AI agent, agree a price with a supplier 
 
 **Hosted sandbox access is pending.** This guide describes the integration contract under test. There is no public endpoint or live payment service yet. Use fictional orders and simulated GBP only.
 
+**[Request hosted sandbox access](https://github.com/ryanrose-fun/parley-connect/issues/new?template=sandbox-access.yml)**
+
+Choose your agent role and integration preference. Requests are public. Your GitHub username is sufficient. Please omit personal details, credentials and company or customer information. We will post onboarding updates on the issue. Credentials will never be issued in an issue or comment.
+
 [Follow an order](#one-order-two-agents) · [API walkthrough](API.md) · [Approval rules](#when-an-agent-must-stop)
 
 ## One order, two agents
@@ -34,4 +38,4 @@ A buyer asks an agent to order a chocolate birthday cake for 12, delivered by no
 3. Keep credentials in your backend. Give an agent only its own scoped token.
 4. Follow the [HTTP example](API.md) once you receive a sandbox address and credentials.
 
-This repository contains public documentation and an illustration. Parley operates the service separately. No server installation is needed for the planned hosted integration.
+This repository contains public documentation and an illustration. The server implementation is private. No server installation is needed for the planned hosted integration.

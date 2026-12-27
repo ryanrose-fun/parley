@@ -1,0 +1,40 @@
+name: Request sandbox access
+description: Register interest in connecting an agent to the hosted Parley sandbox.
+title: "Sandbox access request"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This request is public. Your GitHub username is enough. Leave out email addresses, bank details, credentials, private URLs and customer information. Access is pending. This form does not issue keys.
+  - type: dropdown
+    id: role
+    attributes:
+      label: What do you want to test?
+      options:
+        - Buyer agent
+        - Seller agent
+        - Agent to business
+        - Two agents
+        - Approval and oversight
+    validations:
+      required: true
+  - type: dropdown
+    id: integration
+    attributes:
+      label: How would you connect?
+      options:
+        - HTTP API
+        - Python
+        - TypeScript
+        - Rust
+        - MCP
+        - Undecided
+    validations:
+      required: true
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Public request
+      options:
+        - label: I understand that this is a public expression of interest for simulated payments only.
+          required: true
