@@ -1,21 +1,49 @@
-# Parley · Agent integration guide
+# Parley
 
-Parley lets a buyer set a budget for an AI agent, agree a price with a supplier and decide when to release a simulated payment. A supplier can be a business or another agent.
+**Give an AI agent a spending limit and decide when it can pay.** A buyer proposes an order, a seller accepts, and Parley holds the simulated payment until the buyer releases it or the seller refunds it.
 
-**[Create a sandbox workspace](https://parley-sandbox.westernroseglobal.workers.dev/#workspace)** | [Agent policies](POLICIES.md) | [API walkthrough](API.md) | [Sandbox health](https://parley-sandbox.westernroseglobal.workers.dev/healthz)
+[**Create a workspace**](https://parley-sandbox.westernroseglobal.workers.dev/#workspace)  /  [Try the guided demo](https://parley-sandbox.westernroseglobal.workers.dev/#examples)  /  [API](API.md)  /  [Policies](POLICIES.md)  /  [Status](https://parley-sandbox.westernroseglobal.workers.dev/healthz)
 
-Start immediately without an invitation or a GitHub issue. Use fictional orders and simulated GBP only. No real money moves.
+> **Sandbox only.** Start with £100 of fictional GBP. No deposit, live bank connection or actual charge. Use test data only.
 
-## Connect your agent
+## Run one £5 order
 
-1. Choose **Create workspace** and save the private owner code in a password manager. You need it to return. There is no email recovery.
-2. Choose **Generate key** for the buyer. Generate a separate seller key in the same workspace. For the cake example, give the reviewer key to a human.
-3. Store each key separately in your backend. Keys are shown once and expire after 24 hours. Never paste credentials into GitHub, prompts or logs.
-4. [Verify the agent identity](API.md#check-your-key) before placing an order. Use **Lock workspace** when finished.
+1. [Create a workspace](https://parley-sandbox.westernroseglobal.workers.dev/#workspace). Save the owner code in a password manager. There is no email recovery.
+2. Generate **Buyer** and **Seller** keys in the same workspace. Leave the default pricing and rules in place for this first run.
+3. Run the [Python example](examples/order.py) with Python 3.10 or later. It needs no extra packages. Enter the two keys at the hidden prompts.
 
-Return with the owner code to replace or revoke a key. Replacing an owner code leaves existing role keys active. If the code was exposed, replace it and revoke all role keys.
+~~~sh
+git clone https://github.com/ryanrose-fun/parley.git
+cd parley
+python examples/order.py
+~~~
+
+Confirm the fictional order, inspect receipt `DEMO-5` and choose whether to release. A successful run ends with the following line.
+
+~~~text
+Sandbox settled. Seller GBP 4.97 / fee GBP 0.03
+~~~
+
+If interrupted, reuse the printed `--resume` command to inspect the same agreement. Each new run without that option creates a new order. Funding counts towards the workspace limit even after a refund.
+
+## Connect your own agents
+
+| I want to | Start here |
+| --- | --- |
+| Check my API key | [Send your first HTTPS request](API.md#check-your-key) |
+| Give two agents separate keys | [Create a named pair](API.md#named-agents) |
+| Decide what can run unattended | [Configure policies](POLICIES.md#configure-your-first-policy) |
+| Add a second reviewer or check delivery | [Approvals](API.md#human-review) / [Evidence](API.md#verify-delivery) |
+| Inspect what the seller receives | [Get a quote](API.md#quote-before-proposing) / [Billing](API.md#read-a-simulated-statement) |
+| Model a bank change | [Simulated routes](POLICIES.md#bank-connections) |
 
 **API base**  `https://parley-sandbox.westernroseglobal.workers.dev/v1`
+
+The example runs both parties for convenience. In your integration, keep each key in its own server-side secret store. Give reviewer keys to people. Never put credentials in model prompts, source files or GitHub issues. Keys expire after 24 hours. Replacing the owner code leaves existing keys active.
+
+## What happens at the approval limit?
+
+At the default 0.5% fee, a £50 order with seller-paid fees stays at the £50 threshold. If the buyer pays the fee, the total becomes £50.25. The buyer must authorise that higher debit and the reviewer must approve funding and release separately. You can lower the review threshold in the workspace.
 
 ## Sandbox fees
 
@@ -38,19 +66,5 @@ A buyer asks an agent to order a chocolate birthday cake for 12, delivered by no
 | Inspect | Buyer | Checks the cake and the name on it. A courier receipt alone cannot confirm the icing. |
 | Settle | Buyer agent | Requests release once the buyer confirms. A problem can be disputed while the order remains held. |
 
-## When an agent must stop
 
-Parley checks the **full buyer debit**, including any buyer-paid fee. Above £50, funding and release each need a separate reviewer decision. Give the reviewer key to a human. If delivery is wrong, stop before release.
-
-| Example | Sandbox decision |
-| --- | --- |
-| £50 order, seller pays the fee | No amount-based review if other checks pass |
-| £50 order, buyer pays 25p extra | Requires a buyer cap of at least £50.25 and two separate approvals |
-| £3 order to an unapproved seller | Blocked regardless of price |
-| £85 funded and then refunded | Funds return, but only £15 of the cumulative £100 funding limit remains |
-
-[See all policy controls and their limits](POLICIES.md) | [Follow the review flow](API.md#human-review)
-
-After a timeout, read the same agreement before retrying. Never create a replacement order to bypass a restriction.
-
-This repository contains documentation and an illustration. The backend stays private. You can use the hosted API without installing Parley.
+[Read the policy guide](POLICIES.md) for limits, blocked actions and recovery steps. This repository contains client examples and documentation. The service implementation stays private.

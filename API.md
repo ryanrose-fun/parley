@@ -31,9 +31,36 @@ identity = request("GET", "/session/me", key)
 print(identity["id"], identity["role"])
 ~~~
 
-Check that the buyer is `cake-buyer` and the seller is `rose-bakery`. Stop on an unexpected identity. Keep the reviewer key with a human. If a key expires or is lost, unlock the workspace and generate a new one. Replacement immediately invalidates the prior key for that role.
+For the default pair, check that the buyer is `cake-buyer` and the seller is `rose-bakery`. Stop on an unexpected identity. Keep the reviewer key with a human. If a key expires or is lost, unlock the workspace and generate a new one. Replacement immediately invalidates the prior key for that role.
 
 Use a server-side HTTPS client with redirects disabled. Send no cookies, Origin header or query parameters. All paths below include the version prefix. Use a bearer API key on every request and JSON for writes.
+
+## Named agents
+
+Unlock the [workspace](https://parley-sandbox.westernroseglobal.workers.dev/#workspace). Open **Add agents & reviewers** and create the pair `studio` in category `software`. Generate the two keys and check their identities separately. The new IDs are `agent-buyer-studio` and `agent-seller-studio`. Use them together and include `"category":"software"` in the PUT. Each agent can trade only with its paired peer. All pairs share the two workspace owners and one funding budget. Revoking a key does not erase the identity or its history.
+
+### Inspect permissions
+
+Send `GET /v1/policies/me` with an agent key. It returns the original grant, matching organisation, department and agent rules, policy revision, simulated route and workspace ceiling. Other agents' scopes and the full decision log stay private. Read access does not permit policy changes. Use the owner console for edits.
+
+For an **existing** order, check the intended action using the acting agent's key.
+
+~~~http
+POST /v1/agreements/cake-5001/check HTTP/1.1
+Authorization: Bearer <buyer-key>
+Content-Type: application/json
+
+{"action":"funded"}
+~~~
+
+| Decision | Next step |
+| --- | --- |
+| `allow` | Submit the real sandbox action. The server checks the rules again. |
+| `approval` | Submit the action once to create a review request. Follow the approval flow below. |
+| `verification` | Inspect the required evidence or contract. Do not release. |
+| `freeze` or `deny` | Stop and inspect `scope` and `reason` with the owner. |
+
+A check includes agreement-specific rules. It creates no review request, reserves no funds and cannot guarantee a later action will succeed.
 
 ## Quote before proposing
 
@@ -88,9 +115,29 @@ Send one JSON action per POST to /v1/agreements/cake-5001/actions with Content-T
 
 If delivery is wrong, withhold release and escalate for review.
 
+## Verify delivery
+
+If a policy requires verification, add a contract **at proposal time**. This example shows the field to include alongside the normal PUT fields.
+
+~~~json
+{"verification":{"verifier":"buyer","rules":[{"op":"equals","field":"received","value":true},{"op":"at_least","field":"units","value":12}]}}
+~~~
+
+The seller submits `{"action":"submitted","note":"receipt-5001"}`. The primary buyer reviewer independently checks the delivery, then sends the matching submission reference and fictional facts.
+
+~~~http
+POST /v1/agreements/cake-5001/verify HTTP/1.1
+Authorization: Bearer <buyer-reviewer-key>
+Content-Type: application/json
+
+{"submission":"receipt-5001","facts":{"received":true,"units":12}}
+~~~
+
+Read `decision.failures` on the agreement. A nonempty array lists failed rule indexes starting at zero. Other supported operations are `at_most` with an integer value and `unique_count` with a positive `min` and an array of distinct nonempty strings. A passing check still requires a separate release request. Parley evaluates the supplied facts and cannot verify physical delivery.
+
 ## Human review
 
-For this £85 order, expect `403 owner_required` on both **funded** and **released**. Handle each separately.
+For the default £85 order, expect `403 owner_required` on both **funded** and **released**. Handle each separately.
 
 1. Pause the buyer. A human uses the reviewer key to call `GET /v1/approvals/me`.
 2. In `items`, find the pending request for this order and action. Check the terms, payee and amount (8500 pence). For release, check delivery too. Stop if anything differs.
@@ -106,6 +153,12 @@ Content-Type: application/json
 
 4. Once `approved` is true, the buyer retries the original action with its own key. Approval alone does not change the order state.
 
+### Multiple reviewers
+
+To require another approval, create an extra buyer or seller reviewer in **Add agents & reviewers**, generate its key and include the displayed ID in **Additional reviewer IDs** on the same side. A reviewer named `sam` on the buyer side has ID `review-buyer-sam`. The primary reviewer and all required extra reviewers use their own keys on the same queue and vote separately. The seller reviewer handles seller-side refund reviews. A reviewer can decline, or withdraw their own unexecuted vote, with `choice` set to `decline` or `withdraw`.
+
+Use the current queue entry for each vote. If it becomes stale, inspect the agreement before requesting another decision. A changed rule, grant, membership, evidence or simulated route can invalidate approval.
+
 ## Handle uncertain outcomes
 
 Read GET /v1/agreements/cake-5001 with the appropriate bearer token. Compare the terms and the last entry in history with the action you requested. For authorised parties, GET /v1/agreements/cake-5001/timeline returns the order events.
@@ -116,6 +169,8 @@ Read GET /v1/agreements/cake-5001 with the appropriate bearer token. Compare the
 | 403 with owner_required | Pause for review. Retry the same action only after approval. |
 | 403 with `budget_exceeded` | Stop. Check cumulative funding, including refunded orders. |
 | 403 with `duplicate_owner_review` or `velocity_owner_review` | Stop and inspect recent funding. These responses do not create an approval request. |
+| 403 with `policy_denied` or `policy_frozen` | Stop. Use the owner decision log or check the action. |
+| 409 with `verification_required` | Inspect the contract, delivery reference and evidence. |
 | Other 403 | Stop. Ask the owner to inspect the applicable policy. |
 | 409 | Read the current state and check for missing evidence or conflicting terms. |
 | 429 | Pause until the next minute. Limits are 60 requests per key and 180 per workspace per minute. |
