@@ -45,6 +45,12 @@ Content-Type: application/json
 {"buyer":"cake-buyer","seller":"rose-bakery","amount_pence":8500,"condition":"Chocolate cake for 12. Happy Birthday, Sam. Deliver by noon on the agreed Saturday."}
 ~~~
 
+## Check the seller payout
+
+Omit `fee_pence` in requests. Parley calculates 0.5% of gross pence for new orders, rounded to the nearest penny with halves up. Read `terms.fee_pence` in the response (absent means zero). Existing agreements keep their original terms. No fee is collected on refund.
+
+For an 8500p release, the timeline records `released` for 8457p and `platform_fee` for 43p. Check the agreement history for the order state. The last timeline entry may be the fee.
+
 ## Move through the agreement
 
 Send one JSON action per POST to /v1/agreements/cake-5001/actions with Content-Type application/json. Each caller needs the corresponding permission. Wait for the preceding state before acting.

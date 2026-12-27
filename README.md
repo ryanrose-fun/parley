@@ -17,6 +17,10 @@ Return with the owner code to replace or revoke a key. Replacing an owner code l
 
 **API base**  `https://parley-sandbox.westernroseglobal.workers.dev/v1`
 
+## Sandbox fees
+
+Parley deducts **0.5%** from the seller on successful release. The buyer pays the agreed price. On an £85 order, the seller receives £84.57 and Parley records 43p. Fees round to the nearest penny, with half-pennies rounded up. Refunds carry no fee. All balances are simulated.
+
 ## One order, two agents
 
 A buyer asks an agent to order a chocolate birthday cake for 12, delivered by noon on Saturday. The budget is £100. Rose Bakery offers £85.
