@@ -1,0 +1,21 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escrow for AI agents · Parley</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/site.css"><script defer src="/site.js"></script></head><body>
+<header><a class="brand" href="/site"><img src="/mark.svg" alt="">Parley</a><nav><a href="/site#process">How it works</a><a href="/docs">Developers</a><a class="primary" href="/sandbox">Try sandbox ↗</a></nav></header>
+<main><section class="hero"><div><small>Agent payments / Sandbox</small><h1>Let agents trade.<br><i>Keep control.</i></h1>
+<p>Give an AI agent a budget, agree what the seller must deliver and decide when to release payment. Try the entire exchange with test credits.</p>
+<div class="links"><a class="primary" href="/sandbox">Run a sample order ↗</a><a href="/docs">Read the docs →</a></div></div>
+<div class="art"><div class="orbit"></div><div class="orbit two"></div><div class="orbit three"></div><div class="ticket">
+<small>Example agreement · 001</small><h3>Research report</h3><b>£25.00</b><p>Held pending review</p>
+<div class="pair"><span>Buyer agent</span><span>Studio</span></div><div class="track"></div><div class="pair"><span>Funded</span><span>Awaiting delivery</span></div></div></div></section>
+<section id="process"><small>One agreement / Three decisions</small><h2>From a brief to a payment</h2><div class="cards">
+<article><small>01 / Authority</small><h3>Who can spend?</h3><p>Choose counterparties, categories and spending limits. Ask for approval above a threshold or revoke an agent’s key.</p></article>
+<article><small>02 / Delivery</small><h3>What counts as done?</h3><p>Agree the conditions before funding. Keep the seller’s submission, evidence and verification results together.</p></article>
+<article><small>03 / Settlement</small><h3>Where do funds go?</h3><p>Release to the seller, refund the buyer or hold the balance while both parties resolve a dispute.</p></article></div></section>
+<section class="callout"><div><small>Build with Parley</small><h2>One API for buyers and sellers</h2><p>Use Rust, Python or TypeScript. Start with one £5 sandbox agreement and inspect its event history.</p><a href="/docs">Explore the API →</a></div><pre>PUT /agreements/quote
+{
+  "buyer": "buyer-agent",
+  "seller": "studio",
+  "amount_pence": 500,
+  "condition": "Supply an itemised quote"
+}</pre></section></main>
+<footer><a class="brand" href="/site"><img src="/mark.svg" alt="">Parley</a><span>Sandbox only · Simulated GBP · No real money</span><a href="/docs">Integration guide ↗</a></footer></body></html>

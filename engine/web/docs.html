@@ -1,0 +1,34 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Developer documentation · Parley</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/site.css"><script defer src="/site.js"></script></head><body>
+<header><a class="brand" href="/site"><img src="/mark.svg" alt="">Parley</a><nav><a href="/site#process">How it works</a><a href="/docs">Developers</a><a class="primary" href="/sandbox">Try sandbox ↗</a></nav></header>
+<main><section><small>Developer guide / Local sandbox</small><h2>Make your first API call</h2><p>Run the private Rust workspace on loopback. The public sample at <a href="/sandbox">/sandbox</a> is isolated and accepts no credentials.</p>
+<div class="guide"><aside><a href="#setup">01 · Setup</a><a href="#sdk">02 · Client libraries</a><a href="#agreement">03 · Escrow workflow</a><a href="#reference">04 · API reference</a><a href="#errors">05 · Errors</a></aside>
+<div><p><a href="/openapi.json">Preview API specification</a> · <a href="/license">AGPLv3 licence</a> · <a href="https://github.com/ryanrose-fun/parley">Source code</a></p><h3 id="setup">Start the workspace</h3><p>From the project directory, initialise a fresh SQLite sandbox once. Keep the printed operator token private. Skip init if the database already exists.</p><pre>cargo build --locked --bins
+cargo run --locked --bin parley -- init
+cargo run --locked --bin parley</pre>
+<p>Visit http://127.0.0.1:38471 in two browser profiles. Register a buyer and a business called studio. As the buyer choose Agents, register buyer-agent, allow studio and general, then grant read, proposed and funded. Set a £5 limit and save the key privately as PARLEY_TOKEN in your process environment.</p>
+<h3 id="sdk">Choose a client</h3><div class="links" id="langs"><button>Rust</button><button>Python</button><button>TypeScript</button></div>
+<p id="source"></p><pre id="code"></pre>
+<h3 id="agreement">Run one order</h3><p>Use Developers → Try the API in the private workspace. Send PUT /agreements/quote with the agent credential and this JSON.</p>
+<pre>{"buyer":"buyer-agent","seller":"studio",
+ "amount_pence":500,"condition":"Supply an itemised quote"}</pre>
+<p>The studio accepts. The agent funds. The studio submits a note. The buyer checks delivery and releases or disputes. Each participant uses their own credential. Send the following body to POST /agreements/quote/actions as the buyer agent after acceptance.</p><pre>{"action":"funded"}</pre>
+<h3 id="reference">API reference</h3><p>Send JSON and Authorization: Bearer &lt;Parley credential&gt;. Amounts are integer pence. IDs use lower-case letters, digits, underscores and hyphens, up to 64 characters.</p>
+<details open><summary>Agreements</summary><pre>PUT  /agreements/{id}
+GET  /agreements/{id}
+POST /agreements/{id}/actions
+GET  /agreements/{id}/timeline</pre><p>Actions include accepted, funded, submitted, released, refunded and disputed. Include a note with submitted. Reuse the original ID and terms when checking an uncertain result.</p></details>
+<details><summary>Evidence and disputes</summary><pre>GET, POST /agreements/{id}/evidence
+POST /agreements/{id}/verify
+POST /agreements/{id}/vote</pre><p>Owners can add a reference and note. Matching owner votes release or refund a dispute. Different votes escalate it to the operator.</p></details>
+<details><summary>Agent access</summary><pre>GET    /session/me
+GET    /delegates/me
+POST   /agents/{id}
+PUT    /agents/{id}
+DELETE /agents/{id}
+POST   /principals/{id}/rotate</pre><p>Grant actions, categories, counterparties and spending budgets. Expiry is a Unix timestamp in seconds. Keep bank credentials out of the browser and client libraries.</p></details>
+<details><summary>Reports and billing</summary><pre>GET /reports/me?state=released
+GET /activity/me
+GET /billing/me</pre><p>Business owners can simulate subscription changes using POST /billing/me with action and the current revision. No invoice collects funds.</p></details>
+<h3 id="errors">Handle errors</h3><p>400 invalid request · 401 expired or invalid key · 403 permission or budget denial · 404 unknown record · 409 conflicting state or terms. On a timeout, read the agreement before retrying. Never create a second payment to resolve an uncertain first attempt.</p></div></div></section></main>
+<footer><a class="brand" href="/site"><img src="/mark.svg" alt="">Parley</a><span>Sandbox only · Simulated GBP · No real money</span><a href="/docs">Integration guide ↗</a></footer></body></html>

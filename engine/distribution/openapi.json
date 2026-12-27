@@ -1,0 +1,174 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Parley disposable preview",
+    "version": "0.2.0-alpha.1",
+    "description": "Local simulated GBP. Each POST creates a new in-memory ledger. No credentials required."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:38472"
+    }
+  ],
+  "paths": {
+    "/healthz": {
+      "get": {
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "Sandbox result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "service",
+                    "sandbox",
+                    "version",
+                    "status",
+                    "currency"
+                  ],
+                  "properties": {
+                    "service": {
+                      "const": "parley"
+                    },
+                    "sandbox": {
+                      "const": true
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": "ok"
+                    },
+                    "currency": {
+                      "const": "GBP"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sandbox/run": {
+      "post": {
+        "operationId": "runExample",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "amount_pence",
+                  "outcome"
+                ],
+                "properties": {
+                  "amount_pence": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 10000
+                  },
+                  "outcome": {
+                    "type": "string",
+                    "enum": [
+                      "release",
+                      "refund",
+                      "dispute"
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "example": {
+                  "amount_pence": 500,
+                  "outcome": "release"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sandbox result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "buyer",
+                    "seller",
+                    "held",
+                    "fees",
+                    "amount_pence",
+                    "currency",
+                    "outcome",
+                    "balanced",
+                    "sandbox",
+                    "timeline"
+                  ],
+                  "properties": {
+                    "buyer": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "seller": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "held": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "fees": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "amount_pence": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 10000
+                    },
+                    "currency": {
+                      "const": "GBP"
+                    },
+                    "outcome": {
+                      "type": "string",
+                      "enum": [
+                        "release",
+                        "refund",
+                        "dispute"
+                      ]
+                    },
+                    "balanced": {
+                      "const": true
+                    },
+                    "sandbox": {
+                      "const": true
+                    },
+                    "timeline": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid amount or outcome"
+          },
+          "422": {
+            "description": "Malformed request fields"
+          },
+          "503": {
+            "description": "Sandbox busy"
+          }
+        }
+      }
+    }
+  }
+}

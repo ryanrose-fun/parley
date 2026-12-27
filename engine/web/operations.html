@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Parley · Settlement operations</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1180px;padding:28px;background:#f5f5ef;color:#153a35;font:15px system-ui}nav,header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{border-bottom:1px solid #ccd6d0;padding-bottom:20px}b{font:bold 26px Georgia}em{font:600 11px system-ui;background:#ffdf9c;padding:6px 10px;border-radius:4px;letter-spacing:1px}h1{font:normal clamp(30px,4vw,49px) Georgia}section{background:white;border:1px solid #dde2db;border-radius:12px;padding:22px;overflow:auto}article{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-top:18px}h2{margin:0 0 18px;font-size:18px}#money{display:grid;grid-template-columns:repeat(auto-fit,minmax(144px,1fr));background:#123e36;color:#c5e0d4;gap:18px}strong{display:block;margin-top:7px;font-size:25px;color:white}table{width:100%;text-align:left;border-collapse:collapse;white-space:nowrap}td,th{padding:12px 8px;border-bottom:1px solid #edf0ec;font-variant-numeric:tabular-nums}th,small{font-weight:500;color:#52716b}progress{accent-color:#208654;width:100%;height:14px}p{line-height:1.6}.warn{color:#a33a15}@media(max-width:850px){article{grid-template-columns:1fr}body{padding:15px}}
+#pending,#stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:18px}#pending strong,#stages strong{color:#153a35;font-size:21px}#stages progress{height:9px}#eta{font-weight:600}#flight{margin:16px 0;background:#fffaf0}#flight h2{margin-bottom:7px}#pending{margin-top:16px}#progress{margin-top:16px}#stages{margin-top:18px}#stages div:last-child progress{accent-color:#b0502b}#stages small{display:block}
+</style>
+<nav><b>Parley</b><em>GBP · SANDBOX</em></nav><header><h1>Settlement operations</h1><small id="stamp">Connecting…</small></header>
+<section id="money"></section><section id="flight"><h2>Awaiting confirmation</h2><small>Submitted amounts only · excluded from confirmed totals above</small><div id="pending"></div></section>
+<section id="progress"><header><h2>Transfer stages</h2><span id="eta"></span></header><div id="stages"></div></section><article><section><h2>Latest transfers</h2><table><thead><tr><th>Journal</th><th>Action</th><th>Amount</th><th>Status</th><th>Updated</th></tr></thead><tbody id="rows"></tbody></table></section>
+<div><section><h2>Settlement queue</h2><progress id="bar"></progress><p id="totals"></p><small id="capacity"></small></section><br><section><h2>Provider health</h2><div id="rails"></div></section></div></article><p>Estimates use recent deliveries for the current queue only. Future orders and AI review time are excluded. All amounts are test credits.</p>
+<script>
+const key=location.hash.slice(1), el=id=>document.getElementById(id),fmt=n=>(n/100).toLocaleString('en-GB',{style:'currency',currency:'GBP'}),clock=t=>new Date(t*1000).toLocaleTimeString('en-GB')
+function node(tag,txt,parent){let n=document.createElement(tag);n.textContent=txt;parent.append(n);return n}
+async function refresh(){try{
+const res=await fetch('/snapshot',{headers:{Authorization:'Bearer '+key},cache:'no-store'});if(!res.ok)throw Error()
+const d=await res.json();for(let id of ['rows','rails','money','pending','stages'])el(id).replaceChildren()
+for(let [name,val] of Object.entries({Funded:d.funded,Held:d.held,'Seller payouts':d.paid,Refunds:d.refund,Fees:d.fees}))node('strong',fmt(val),node('div',name,el('money')))
+for(let [label,value] of Object.entries({'Incoming funds':d.pending.funding,'Seller payouts':d.pending.payouts,'Fees':d.pending.fees,'Refunds':d.pending.refunds}))node('strong',fmt(value),node('div',label,el('pending')))
+;['Creation','Submission','Confirmation','Delivered','Needs review'].forEach((label,i)=>{
+let box=node('div',label,el('stages'));node('strong',d.stages[i].toLocaleString('en-GB'),box)
+let bar=node('progress','',box);bar.max=d.total||1;bar.value=d.stages[i];bar.setAttribute('aria-label',label)
+node('small',i<3?d.active[i]+' active · '+(d.stages[i]-d.active[i])+' waiting':Math.round(100*d.stages[i]/(d.total||1))+'% of queue',box)
+})
+let seconds=d.eta_seconds
+let duration=seconds>=3600?Math.floor(seconds/3600)+'h '+Math.floor(seconds%3600/60)+'m':seconds>=60?Math.floor(seconds/60)+'m '+seconds%60+'s':seconds+'s'
+el('eta').textContent=d.review?'Review needed · estimate paused':!d.total?'Awaiting transfers':seconds===0?'Current queue complete':seconds==null?'Measuring delivery rate…':'Current queue · about '+duration+' left · '+d.transfers_per_second.toFixed(2)+' delivered/s'
+for(let [id,a,p,s,t] of d.recent){let row=node('tr','',el('rows'));for(let v of [id,a,fmt(p),s,clock(t)])node('td',v,row)}
+if(!d.recent.length)node('p','No queued transfers yet',el('rows'))
+el('bar').max=d.total||1;el('bar').value=d.done;el('totals').textContent=d.done+' of '+d.total+' delivered · '+d.review+' to review';el('capacity').textContent=d.width+' workers · '+d.rate+' steps/sec limit'
+for(let p of d.providers){let state=Date.now()/1000-p.checked>75?'Stale':p.ok?'Healthy':'Unavailable';let n=node('p',p.name+' · '+state,el('rails'));if(state!='Healthy')n.className='warn';node('br','',n);node('small',p.latency+' ms probe · '+p.steps+' steps · '+Math.round(p.mean)+' ms average',n)}
+if(!d.providers.length)node('small','Waiting for health checks',el('rails'))
+el('stamp').textContent='Updated '+clock(Date.now()/1000)
+}catch{el('stamp').textContent='Disconnected · data may be stale'}finally{setTimeout(refresh,1500)}}refresh()
+</script></html>

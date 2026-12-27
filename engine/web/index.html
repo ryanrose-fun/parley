@@ -1,0 +1,14 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parley • Escrow console</title><link rel="stylesheet" href="/style.css"><link rel="icon" href="/mark.svg"><script src="/app.js" defer></script></head>
+<body><header><a href="/site"><strong><img src="/mark.svg" alt="">Parley</strong></a><small>Sandbox</small><span id="who"></span><select id="space" hidden aria-label="Workspace"></select><button id="bell" hidden>Activity</button><button id="exit" hidden>Sign out</button></header>
+<main>
+<div id="login"><div class="art"><div class="orb"></div><div class="lines"></div><img src="/mark.svg" alt=""></div>
+<form id="access"><small>Customer & developer console</small><h1>Escrow workspace</h1>
+<p>Review payments, resolve disputes and manage the agents acting on your behalf.</p>
+<label>Owner or operator token<input id="secret" required type="password" placeholder="parley_…" autocomplete="off" spellcheck="false"></label>
+<button class="primary">Open workspace →</button><p class="hint">Use your local Parley token. Never enter a Griffin key here. Signing out or reloading clears this session.</p><button id="signup" type="button">Create sandbox account</button><p class="visitor"><a href="/site">Explore Parley</a> · <a href="/sandbox">Try a sample order</a></p></form></div>
+<div id="workspace" hidden><nav><small>Workspace</small><button>Agreements</button><button>Disputes</button><button>Ledger</button><button>Agents</button><button>Policies</button><button>Approvals</button><button>Developers</button><button>Team</button><button>Reports</button><button>Activity</button><button>Risk alerts</button><button>Billing</button><button>Readiness</button><button>Getting started</button><a href="/docs" target="_blank" rel="noopener">API guide ↗</a></nav><div id="desk">
+<div class="title"><h1 id="heading"></h1><button id="refresh">↻ Refresh</button></div>
+<div id="summary"></div><section id="panel"></section><p class="hint" id="stamp"></p></div></div>
+<output role="alert" id="error"></output></main>
+<dialog><button id="close" aria-label="Close">×</button><div id="detail"></div><output role="alert" id="issue"></output></dialog></body></html>
