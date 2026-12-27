@@ -28,10 +28,13 @@ If interrupted, reuse the printed `--resume` command to inspect the same agreeme
 
 ## Try a policy with your own agents
 
-Create the [named pair](API.md#named-agents) `studio` in category `software`. In **Agent policies & approvals**, set the buyer agent's approval threshold to 400 pence. Generate keys for both agents and keep the buyer reviewer key with a human.
+1. Create the [named pair](API.md#named-agents) `studio` in category `software`.
+2. Generate the `agent-buyer-studio` and `agent-seller-studio` keys first. Keep both private until you have saved the policy. Give the primary buyer reviewer key only to the human reviewer.
+3. In **Agent policies & approvals**, choose **Buyer** and **One agent**. Select `agent-buyer-studio`, enter `400` in **Review above (p)** and save.
+4. Run the example. The flag checks the saved buyer rule before creating or resuming the order.
 
 ~~~sh
-python examples/order.py --pair studio --category software
+python examples/order.py --pair studio --category software --check-review-rule
 ~~~
 
 The £5 order exceeds the £4 threshold. The script prints a [human review command](API.md#human-review) and a resume command. Each approval covers one action. Expect to review funding and release separately.

@@ -37,6 +37,8 @@ def main():
     parser.add_argument("--resume", help="Existing demo order ID printed by this script")
     parser.add_argument("--pair", help="Registered agent pair name")
     parser.add_argument("--category", help="Category registered with the pair")
+    parser.add_argument("--check-review-rule", action="store_true",
+                        help="Check the buyer agent's 400p tutorial threshold")
     args = parser.parse_args()
     if (args.pair is None) != (args.category is None):
         parser.error("Supply --pair and --category together.")
@@ -62,6 +64,11 @@ def main():
             raise SystemExit(f"Expected the {expected} sandbox key.")
     if buyer.split(".")[1] != seller.split(".")[1]:
         raise SystemExit("Use two keys from the same workspace.")
+    if args.check_review_rule:
+        options += " --check-review-rule"
+        scopes = request(buyer, "GET", "/policies/me")["scopes"]
+        if scopes.get("agent:" + buyer_id, {}).get("approval") != 400:
+            raise SystemExit(f"Set Review above (p) to 400 for {buyer_id} and save before continuing.")
     path = "/agreements/" + order
     print("Order", order, "| Resume with python examples/order.py" + options + " --resume", order)
     terms = {"buyer": buyer_id, "seller": seller_id, "amount_pence": 500,
