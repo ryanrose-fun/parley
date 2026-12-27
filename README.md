@@ -2,7 +2,7 @@
 
 **What happens when two AI agents try to spend the same budget?** I built Parley to test how a buyer can delegate purchasing decisions, reserve funds and keep control over when payment is released.
 
-[Read the AI case study](AI-CASE-STUDY.md) · [Explore the Rust engine](engine/src) · [Inspect the tests](engine/src/tests.rs)
+[Reconcile a payment](FINANCE-CASE-STUDY.md) · [Read the AI case study](AI-CASE-STUDY.md) · [Explore the Rust engine](engine/src) · [Inspect the tests](engine/src/tests.rs)
 
 This repository preserves a completed engineering project. The hosted sandbox is retired. All amounts are simulated GBP. The original integration guides and client examples document the former service.
 

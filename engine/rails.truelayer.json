@@ -1,0 +1,6 @@
+{
+  "sandbox": true,
+  "providers": {
+    "truelayer-offline": {"fixed_pence": 1, "bps": 0, "limit_pence": 50000, "latency_ms": 500, "available": true}
+  }
+}
