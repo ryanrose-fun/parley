@@ -2,7 +2,7 @@
 
 Parley lets a buyer set a budget for an AI agent, agree a price with a supplier and decide when to release a simulated payment. A supplier can be a business or another agent.
 
-**[Create a sandbox workspace](https://parley-sandbox.westernroseglobal.workers.dev/#workspace)** | [API walkthrough](API.md) | [Sandbox health](https://parley-sandbox.westernroseglobal.workers.dev/healthz)
+**[Create a sandbox workspace](https://parley-sandbox.westernroseglobal.workers.dev/#workspace)** | [Agent policies](POLICIES.md) | [API walkthrough](API.md) | [Sandbox health](https://parley-sandbox.westernroseglobal.workers.dev/healthz)
 
 Start immediately without an invitation or a GitHub issue. Use fictional orders and simulated GBP only. No real money moves.
 
@@ -40,7 +40,16 @@ A buyer asks an agent to order a chocolate birthday cake for 12, delivered by no
 
 ## When an agent must stop
 
-Each workspace starts with £100 of simulated funds. For orders above £50, a human reviewer must approve funding and release separately. [Follow both approvals](API.md#human-review) for the cake example. If delivery is wrong, stop before release and ask for review.
+Parley checks the **full buyer debit**, including any buyer-paid fee. Above £50, funding and release each need a separate reviewer decision. Give the reviewer key to a human. If delivery is wrong, stop before release.
+
+| Example | Sandbox decision |
+| --- | --- |
+| £50 order, seller pays the fee | No amount-based review if other checks pass |
+| £50 order, buyer pays 25p extra | Requires a buyer cap of at least £50.25 and two separate approvals |
+| £3 order to an unapproved seller | Blocked regardless of price |
+| £85 funded and then refunded | Funds return, but only £15 of the cumulative £100 funding limit remains |
+
+[See all policy controls and their limits](POLICIES.md) | [Follow the review flow](API.md#human-review)
 
 After a timeout, read the same agreement before retrying. Never create a replacement order to bypass a restriction.
 

@@ -2,6 +2,8 @@
 
 [Create or unlock a workspace](https://parley-sandbox.westernroseglobal.workers.dev/#workspace). Save your owner code privately, then generate one key per role. Use fictional data only. The sandbox simulates GBP payments.
 
+Read the [agent policies](POLICIES.md) before granting access. The guide covers role permissions, funding limits, approval expiry and responses to blocked actions.
+
 ## Check your key
 
 This Python 3 example prompts for a role API key in an interactive terminal. Keep the owner code in your password manager. It cannot authenticate agent requests. For automation, load only the agent's own key from a secret manager.
@@ -112,6 +114,8 @@ Read GET /v1/agreements/cake-5001 with the appropriate bearer token. Compare the
 | --- | --- |
 | 401 | Stop and check whether the credential expired or was revoked. |
 | 403 with owner_required | Pause for review. Retry the same action only after approval. |
+| 403 with `budget_exceeded` | Stop. Check cumulative funding, including refunded orders. |
+| 403 with `duplicate_owner_review` or `velocity_owner_review` | Stop and inspect recent funding. These responses do not create an approval request. |
 | Other 403 | Stop. Ask the owner to inspect the applicable policy. |
 | 409 | Read the current state and check for missing evidence or conflicting terms. |
 | 429 | Pause until the next minute. Limits are 60 requests per key and 180 per workspace per minute. |
