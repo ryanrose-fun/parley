@@ -2,7 +2,7 @@
 
 [Open a workspace](https://parley-sandbox.westernroseglobal.workers.dev/#workspace) · [HTTP reference](API.md) · [Policy controls](POLICIES.md)
 
-Use the sandbox to test a payment decision with fictional GBP. Both parties currently belong to one workspace. No bank account, real payout or cross-workspace trade is involved.
+Use the sandbox to test a payment decision with fictional GBP. The example below uses one workspace. To work with an independent developer, use [shared trades](TRADE.md). Bank transfers and payouts remain simulated.
 
 ## Choose the part your project plays
 

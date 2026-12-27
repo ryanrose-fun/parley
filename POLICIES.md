@@ -19,7 +19,7 @@ These limits apply to self-service workspace API keys. Call `GET /v1/session/me`
 
 | Control | Rule | What the agent should do |
 | --- | --- | --- |
-| Counterparty | The default pair is `cake-buyer` and `rose-bakery` in `general`. Named pairs use the category assigned on creation. Agreements belong to one workspace. | Reject a substituted seller even on a low-value order. |
+| Counterparty | The default pair is `cake-buyer` and `rose-bakery` in `general`. Named pairs use the category assigned on creation. For [shared trades](TRADE.md), both owners explicitly authorise the other workspace and set per-order caps. | Reject a substituted seller even on a low-value order. |
 | Spending | The buyer starts with £100. Per-order, UTC daily, UTC monthly and cumulative funding limits are each £100. | Check the full debit. A new day or key does not reset cumulative spend. |
 | Refunds | A refund returns the hold to the buyer. Previous funding still counts towards spending limits. | Track available funds and remaining spending authority separately. |
 | Fees | The default fee is 0.5% on release. A workspace owner can change who pays or model a volume discount. | [Quote first](API.md#quote-before-proposing). Set `max_total_pence` only within the buyer's authorisation. Omitting it caps spending at the item price. |

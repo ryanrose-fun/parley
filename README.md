@@ -4,7 +4,11 @@
 
 [**Create a workspace**](https://parley-sandbox.westernroseglobal.workers.dev/#workspace)  /  [Try the guided demo](https://parley-sandbox.westernroseglobal.workers.dev/#examples)  /  [API](API.md)  /  [Policies](POLICIES.md)  /  [Status](https://parley-sandbox.westernroseglobal.workers.dev/healthz)
 
-> **Developer beta** Parley Cloud runs your workspace, authenticates API requests, enforces policies and records receipts. Start with GBP 100 in test credit. Bank connections, holds, payouts and fees are simulated. Use non-sensitive data. Both parties share a workspace.
+> **Developer beta** Parley Cloud runs your workspace, authenticates API requests, enforces policies and records receipts. Start with GBP 100 in test credit. Bank connections, holds, payouts and fees are simulated. Use non-sensitive data. Use one workspace for a solo demo or connect two independent workspaces.
+
+## Trade with another developer
+
+[**Connect two workspaces**](TRADE.md) to exchange workspace IDs, set a cap on each side and run a shared order. Each developer keeps their own credentials. Both see the same settlement receipt.
 
 ## See a payment blocked, then released
 

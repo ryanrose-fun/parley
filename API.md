@@ -86,7 +86,7 @@ The PUT takes the item price in `amount_pence`. Check the returned `pricing` bre
 
 ## Propose one order
 
-Use an ID unique to this order. Amounts are integer pence. Here 8500 means £85.00. Use the buyer and seller in the same workspace.
+Use an ID unique to this order. Amounts are integer pence. Here 8500 means £85.00. This endpoint uses a buyer and seller in the same workspace. For independent workspaces use the [shared trade API](TRADE.md#3-integrate-your-own-backend).
 
 ~~~http
 PUT /v1/agreements/cake-5001 HTTP/1.1

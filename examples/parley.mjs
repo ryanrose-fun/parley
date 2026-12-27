@@ -19,6 +19,20 @@ export function parley(key) {
     identity: () => request('/session/me'),
     policy: () => request('/policies/me'),
     quote: amount_pence => request('/quote', {amount_pence}),
+    trade(buyer, seller, id) {
+      if (![buyer,seller].every(x => typeof x === 'string' && /^[a-f0-9]{32}$/.test(x))
+          || buyer === seller || typeof id !== 'string' || !/^net-[a-z0-9_-]{1,60}$/.test(id))
+        throw Error('Expected two distinct workspace IDs and a net- order ID')
+      const path = '/trades/' + buyer + '/' + seller + '/' + id
+      return {
+        propose: terms => request(path, {...terms,buyer:'cake-buyer',seller:'peer-' + seller}, 'PUT'),
+        read: () => request(path),
+        check: action => request(path + '/check', {action}),
+        act: (action, note) => request(path + '/actions', {action,note}),
+        verify: (submission, facts) => request(path + '/verify', {submission,facts}),
+        receipt: () => request(path + '/settlement')
+      }
+    },
     order(id) {
       if (typeof id !== 'string' || !/^[a-z0-9_-]{1,64}$/.test(id)) throw Error('Invalid order ID')
       const path = '/agreements/' + id
