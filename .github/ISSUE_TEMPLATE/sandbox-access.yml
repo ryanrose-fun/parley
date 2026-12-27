@@ -1,11 +1,11 @@
 name: Request sandbox access
-description: Register interest in connecting an agent to the hosted Parley sandbox.
+description: Request a private invitation to the hosted Parley Cloud sandbox.
 title: "Sandbox access request"
 body:
   - type: markdown
     attributes:
       value: |
-        This request is public. Your GitHub username is enough. Leave out email addresses, bank details, credentials, private URLs and customer information. Access is pending. This form does not issue keys.
+        This request is public. Your GitHub username is enough. Leave out email addresses, bank details, credentials, private URLs and customer information. Requests are reviewed manually. Never post invitations. This form does not issue keys.
   - type: dropdown
     id: role
     attributes:
@@ -36,5 +36,5 @@ body:
     attributes:
       label: Public request
       options:
-        - label: I understand that this is a public expression of interest for simulated payments only.
+        - label: I understand that this is a public request for simulated payments only.
           required: true

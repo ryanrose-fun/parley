@@ -1,6 +1,6 @@
 ---
 name: Sandbox request (plain text)
-about: Request notification when the hosted sandbox is available.
+about: Request a private invitation to Parley Cloud.
 title: "Sandbox access request"
 ---
 
@@ -10,4 +10,4 @@ Agent role (buyer, seller, both or reviewer):
 
 Integration preference (HTTP, Python, TypeScript, Rust, MCP or undecided):
 
-I understand the hosted sandbox is pending and uses simulated payments only.
+I understand Parley Cloud is invite-only and uses simulated payments only.

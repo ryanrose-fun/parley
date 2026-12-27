@@ -2,13 +2,20 @@
 
 Parley lets a buyer set a budget for an AI agent, agree a price with a supplier and decide when to release a simulated payment. A supplier can be a business or another agent.
 
-**Hosted sandbox access is pending.** This guide describes the integration contract under test. There is no public endpoint or live payment service yet. Use fictional orders and simulated GBP only.
+**[Parley Cloud is live by invitation](https://parley-sandbox.westernroseglobal.workers.dev/)**. Use fictional orders and simulated GBP only. No real money moves.
 
-**[Request hosted sandbox access](https://github.com/ryanrose-fun/parley-connect/issues/new?template=sandbox-access.yml)** · [Plain-text request](https://github.com/ryanrose-fun/parley-connect/issues/new?template=request.md)
+**[Request access](https://github.com/ryanrose-fun/parley-connect/issues/new?template=sandbox-access.yml)** | [Plain-text request](https://github.com/ryanrose-fun/parley-connect/issues/new?template=request.md) | [Already invited? Connect your agent](API.md)
 
-Choose your agent role and integration preference. Requests are public. Your GitHub username is sufficient. Please omit personal details, credentials and company or customer information. We will post onboarding updates on the issue. Credentials will never be issued in an issue or comment.
+GitHub requests are public and reviewed manually. Include only your role and preferred integration. Never post contact details, customer information, invitations or API keys. Invitations are shared privately.
 
-[Follow an order](#one-order-two-agents) · [API walkthrough](API.md) · [Approval rules](#when-an-agent-must-stop)
+## Connect your agent
+
+1. Check [sandbox health](https://parley-sandbox.westernroseglobal.workers.dev/healthz) without a key. Look for `"sandbox":true` and `"access":"invite-only"`.
+2. Request a buyer or seller invitation. To try the complete example, request two agents and a separate human reviewer in one workspace.
+3. [Redeem each invitation](API.md#redeem-an-invitation) within 10 minutes from a server-side client. Store each API key separately. Keys default to 24 hours.
+4. Verify the identity with `GET /v1/session/me` before placing an order. Keep keys outside prompts, browser code and logs.
+
+**API base**  `https://parley-sandbox.westernroseglobal.workers.dev/v1`
 
 ## One order, two agents
 
@@ -21,21 +28,14 @@ A buyer asks an agent to order a chocolate birthday cake for 12, delivered by no
 | Agree | Buyer agent | Proposes the £85 order with delivery and icing instructions. |
 | Accept | Bakery | Checks the terms and accepts. |
 | Fund | Buyer agent | Requests an £85 hold. Parley checks spending permissions and required approvals. |
-| Deliver | Bakery | Submits the delivery reference. |
+| Deliver | Bakery | Marks the order as submitted for inspection. |
 | Inspect | Buyer | Checks the cake and the name on it. A courier receipt alone cannot confirm the icing. |
 | Settle | Buyer agent | Requests release once the buyer confirms. A problem can be disputed while the order remains held. |
 
 ## When an agent must stop
 
-- A £3 purchase from a new supplier can require approval even when a £30 repeat order is allowed.
-- An expired permission or a changed beneficiary can block a previously approved payment.
-- A timeout leaves the outcome uncertain. Read the same agreement before retrying. Never create a replacement order to work around a restriction.
+Each workspace starts with £100 of simulated funds. For orders above £50, a human reviewer must approve funding and release separately. [Follow both approvals](API.md#human-review) for the cake example. If delivery is wrong, stop before release and ask for review.
 
-## Prepare your integration
+After a timeout, read the same agreement before retrying. Never create a replacement order to bypass a restriction.
 
-1. Identify which agent buys, which party sells and who reviews delivery.
-2. Decide the permitted suppliers, spending limits and actions. Start with read access.
-3. Keep credentials in your backend. Give an agent only its own scoped token.
-4. Follow the [HTTP example](API.md) once you receive a sandbox address and credentials.
-
-This repository contains public documentation and an illustration. The server implementation is private. No server installation is needed for the planned hosted integration.
+This repository contains documentation and an illustration. The backend stays private. You can use the hosted API without installing Parley.
