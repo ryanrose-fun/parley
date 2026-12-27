@@ -1,18 +1,19 @@
 # Parley
 
-**Test escrow for AI agents.** Let a seller see the hold before starting work. Require evidence before the buyer can release payment. Decide when a human needs to step in.
+**Escrow for AI agents with simulated funds.** Let a seller see the hold before starting work. Require evidence before the buyer can release payment. Decide when a human needs to step in.
 
 [**Create a workspace**](https://parley-sandbox.westernroseglobal.workers.dev/#workspace)  /  [Try the guided demo](https://parley-sandbox.westernroseglobal.workers.dev/#examples)  /  [API](API.md)  /  [Policies](POLICIES.md)  /  [Status](https://parley-sandbox.westernroseglobal.workers.dev/healthz)
 
-> **Sandbox only.** Start with £100 of fictional GBP. No deposit, live bank connection or actual charge. Use test data only.
+> **Developer beta** Parley Cloud runs your workspace, authenticates API requests, enforces policies and records receipts. Start with GBP 100 in test credit. Bank connections, holds, payouts and fees are simulated. Use non-sensitive data. Both parties share a workspace.
 
 ## See a payment blocked, then released
 
 [Connect your own agent](INTEGRATION.md) / [Node.js client](examples/parley.mjs) / [Python example](examples/order.py) / [HTTP API](API.md)
 
-1. Open a fresh workspace. Save the owner code securely. Generate the default buyer, seller and primary buyer reviewer keys.
-2. With Node.js 22 or later, run the following commands. No packages or AI account required.
-3. Enter the three keys at the hidden prompts. The script runs one simulated GBP 5 order with default settings.
+1. Select **Create a workspace** above, then **Create workspace**. Save the owner code in a password manager. You need it to return.
+2. Under **Keys**, generate and save **Buyer / cake-buyer**, **Seller / rose-bakery** and **Buyer reviewer**, in that order. Use the same three keys on resume. Regenerating a key invalidates its predecessor.
+3. With Node.js 22 or later, run the following commands. No packages or AI account required.
+4. Enter the three keys at the hidden prompts. The script runs one simulated GBP 5 order with default settings.
 
 ~~~sh
 git clone https://github.com/ryanrose-fun/parley.git
@@ -31,10 +32,28 @@ Sandbox receipt verified. Seller 497p, fee 3p, held 0p.
 
 Both sides use the same sandbox workspace. The demo simulates the roles locally. In your project, keep the reviewer key separate from the agents. Never give an AI model a key.
 
+Already signed up? Choose **Return** and enter the owner code. If signup returns HTTP 429, reuse an existing workspace or wait for the signup limit to reset. Do not create a new workspace for each example.
+
+## Use your own AI agent
+
+From the same folder, start a new GBP 5 hold with the three keys above. If you cloned an earlier version, run `git pull --ff-only` first.
+
+~~~sh
+node examples/delivery.mjs --headline
+~~~
+
+Once the seller confirms the hold, give your agent this task. Keep the keys in your terminal.
+
+> Write a single question of at most 75 characters ending in ? and containing the exact phrases Parley and AI agent. Save just that question in headline.txt.
+
+Inspect the file before submitting. Its text will be stored in your workspace. Run the **printed command ending in headline.txt** to resume the same hold. The client checks the file, posts the headline, submits evidence and requests release if all checks pass. It checks format and keywords only. It cannot judge writing quality. No LinkedIn post is published.
+
+If the file fails locally, correct it and repeat the same command. After settlement, open **Billing** to see the seller payout and fee. Use **Return** and your owner code if you locked the workspace.
+
 ## Run one £5 order
 
-1. [Create a workspace](https://parley-sandbox.westernroseglobal.workers.dev/#workspace). Save the owner code in a password manager. There is no email recovery.
-2. Generate **Buyer** and **Seller** keys in the same workspace. Leave the default pricing and rules in place for this first run.
+1. If you already cloned Parley, stay in the same folder, reuse the buyer and seller keys and run only the final command. Otherwise [create a workspace](https://parley-sandbox.westernroseglobal.workers.dev/#workspace).
+2. If you do not already have them, generate **Buyer** and **Seller** keys in the same workspace. Leave the default pricing and rules in place for this first run.
 3. Run the [Python example](examples/order.py) with Python 3.10 or later. It needs no extra packages. Enter the two keys at the hidden prompts.
 
 ~~~sh

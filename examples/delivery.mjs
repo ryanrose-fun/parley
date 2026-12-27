@@ -2,13 +2,31 @@
 import {createInterface} from 'node:readline/promises'
 import {Writable} from 'node:stream'
 import {parley} from './parley.mjs'
+import {readFile} from 'node:fs/promises'
 import {randomBytes} from 'node:crypto'
 import {isDeepStrictEqual as equal} from 'node:util'
 
 function requireThat(ok, message) { if (!ok) throw Error(message) }
-const id = process.argv[2] ?? 'proof-' + randomBytes(8).toString('hex')
-requireThat(/^proof-[a-f0-9]{16}$/.test(id), 'Use the original proof order ID')
-console.log('Resume with node examples/delivery.mjs ' + id)
+const args = process.argv.slice(2)
+const caption = args[0] === '--headline'
+if (caption) args.shift()
+const [resume,file] = args
+const id = resume ?? 'proof-' + randomBytes(8).toString('hex')
+requireThat(args.length <= (caption ? 2 : 1) && /^proof-[a-f0-9]{16}$/.test(id), 'Use the original proof order ID')
+const command = 'node examples/delivery.mjs ' + (caption ? '--headline ' : '') + id
+console.log('Resume with ' + command)
+
+function assess(note) {
+  if (caption) return {
+    length:[...note].length,
+    question:/^[^?\r\n]+\?$/.test(note),
+    keywords:note.includes('Parley') && note.includes('AI agent')
+  }
+  const tags = JSON.parse(note)
+  requireThat(Array.isArray(tags) && tags.every(x => typeof x === 'string'), 'Invalid tags')
+  return {sorted:equal(tags,[...tags].sort()), complete:equal([...tags].sort(),['blue','gold','red'])}
+}
+const passed = f => caption ? f.length <= 75 && f.question && f.keywords : f.sorted && f.complete
 
 async function credentials() {
   const roles = ['BUYER','SELLER','REVIEWER']
@@ -24,7 +42,7 @@ async function credentials() {
       console.log()
     }
     return keys
-  } finally { rl.close() }
+  } finally { rl.close(); process.stdin.pause() }
 }
 
 async function run() {
@@ -44,7 +62,15 @@ async function run() {
       {field:'complete',op:'equals',value:true}
     ]}
   }
-  if (!process.argv[2]) {
+  if (caption) {
+    terms.condition = 'Write one question of at most 75 characters ending in ? and containing Parley and AI agent.'
+    terms.verification.rules = [
+      {field:'length',op:'at_most',value:75},
+      {field:'question',op:'equals',value:true},
+      {field:'keywords',op:'equals',value:true}
+    ]
+  }
+  if (!resume) {
     const q = await buyer.quote(500)
     requireThat(q.buyer_total_pence === 500 && q.seller_net_pence === 497, 'Use default seller-paid pricing')
     await b.propose(terms)
@@ -65,14 +91,22 @@ async function run() {
   if (state() === 'accepted') await advance(b,'funded')
   if (state() === 'funded') {
     requireThat((await s.receipt()).held_pence === 500, 'Seller could not confirm hold')
-    const result = [...new Set(['blue','red','blue','gold'])].sort()
-    await advance(s,'submitted',JSON.stringify(result))
+    if (caption) {
+      console.log('Hold confirmed. ' + terms.condition)
+      console.log('Submit a public headline with ' + command + ' headline.txt')
+      if (!file) return
+      const note = (await readFile(file,'utf8')).trim()
+      requireThat(!/[\p{Cc}\p{Cf}]/u.test(note) && !/pc_(test|owner)\./.test(note) && passed(assess(note)),
+        'Headline rejected locally. Correct the file and resume the same hold.')
+      await advance(s,'submitted',note)
+    } else {
+      const result = [...new Set(['blue','red','blue','gold'])].sort()
+      await advance(s,'submitted',JSON.stringify(result))
+    }
   }
   if (state() === 'submitted') {
     const note = a.events.at(-1).note
-    const tags = JSON.parse(note)
-    requireThat(Array.isArray(tags) && tags.every(x => typeof x === 'string'), 'Invalid tags')
-    const facts = {sorted:equal(tags,[...tags].sort()), complete:equal([...tags].sort(),['blue','gold','red'])}
+    const facts = assess(note)
     if (!a.decision) {
       const gate = await b.check('released')
       requireThat(gate.reason === 'verification_required', 'Expected evidence gate')
@@ -80,10 +114,10 @@ async function run() {
       await v.verify(note,facts)
       a = await b.read()
     }
-    requireThat(facts.sorted && facts.complete && a.decision?.failures?.length === 0
+    requireThat(passed(facts) && a.decision?.failures?.length === 0
       && a.decision.evidence.submission === note && equal(a.decision.evidence.facts,facts),
       'Delivery failed. Keep the hold and investigate.')
-    console.log('Both checks passed')
+    console.log(caption ? 'Three headline checks passed' : 'Both checks passed')
     await advance(b,'released')
   }
   const r = await b.receipt()
