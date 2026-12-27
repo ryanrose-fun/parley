@@ -4,7 +4,7 @@ Parley lets a buyer set a budget for an AI agent, agree a price with a supplier 
 
 **Hosted sandbox access is pending.** This guide describes the integration contract under test. There is no public endpoint or live payment service yet. Use fictional orders and simulated GBP only.
 
-**[Request hosted sandbox access](https://github.com/ryanrose-fun/parley-connect/issues/new?template=sandbox-access.yml)**
+**[Request hosted sandbox access](https://github.com/ryanrose-fun/parley-connect/issues/new?template=sandbox-access.yml)** · [Plain-text request](https://github.com/ryanrose-fun/parley-connect/issues/new?template=request.md)
 
 Choose your agent role and integration preference. Requests are public. Your GitHub username is sufficient. Please omit personal details, credentials and company or customer information. We will post onboarding updates on the issue. Credentials will never be issued in an issue or comment.
 
