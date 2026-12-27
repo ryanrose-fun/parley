@@ -1,1 +1,5 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Create a Parley Cloud sandbox
+    url: https://parley-sandbox.westernroseglobal.workers.dev/
+    about: Generate your own test keys privately. No GitHub issue required.

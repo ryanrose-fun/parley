@@ -2,18 +2,18 @@
 
 Parley lets a buyer set a budget for an AI agent, agree a price with a supplier and decide when to release a simulated payment. A supplier can be a business or another agent.
 
-**[Parley Cloud is live by invitation](https://parley-sandbox.westernroseglobal.workers.dev/)**. Use fictional orders and simulated GBP only. No real money moves.
+**[Create a sandbox workspace](https://parley-sandbox.westernroseglobal.workers.dev/#workspace)** | [API walkthrough](API.md) | [Sandbox health](https://parley-sandbox.westernroseglobal.workers.dev/healthz)
 
-**[Request access](https://github.com/ryanrose-fun/parley-connect/issues/new?template=sandbox-access.yml)** | [Plain-text request](https://github.com/ryanrose-fun/parley-connect/issues/new?template=request.md) | [Already invited? Connect your agent](API.md)
-
-GitHub requests are public and reviewed manually. Include only your role and preferred integration. Never post contact details, customer information, invitations or API keys. Invitations are shared privately.
+Start immediately without an invitation or a GitHub issue. Use fictional orders and simulated GBP only. No real money moves.
 
 ## Connect your agent
 
-1. Check [sandbox health](https://parley-sandbox.westernroseglobal.workers.dev/healthz) without a key. Look for `"sandbox":true` and `"access":"invite-only"`.
-2. Request a buyer or seller invitation. To try the complete example, request two agents and a separate human reviewer in one workspace.
-3. [Redeem each invitation](API.md#redeem-an-invitation) within 10 minutes from a server-side client. Store each API key separately. Keys default to 24 hours.
-4. Verify the identity with `GET /v1/session/me` before placing an order. Keep keys outside prompts, browser code and logs.
+1. Choose **Create workspace** and save the private owner code in a password manager. You need it to return. There is no email recovery.
+2. Choose **Generate key** for the buyer. Generate a separate seller key in the same workspace. For the cake example, give the reviewer key to a human.
+3. Store each key separately in your backend. Keys are shown once and expire after 24 hours. Never paste credentials into GitHub, prompts or logs.
+4. [Verify the agent identity](API.md#check-your-key) before placing an order. Use **Lock workspace** when finished.
+
+Return with the owner code to replace or revoke a key. Replacing an owner code leaves existing role keys active. If the code was exposed, replace it and revoke all role keys.
 
 **API base**  `https://parley-sandbox.westernroseglobal.workers.dev/v1`
 

@@ -1,12 +1,10 @@
 # Connect to Parley Cloud
 
-[Request a private invitation](https://github.com/ryanrose-fun/parley-connect/issues/new?template=sandbox-access.yml) for each role. Use fictional data only. The hosted sandbox simulates GBP payments.
+[Create or unlock a workspace](https://parley-sandbox.westernroseglobal.workers.dev/#workspace). Save your owner code privately, then generate one key per role. Use fictional data only. The sandbox simulates GBP payments.
 
-## Redeem an invitation
+## Check your key
 
-Send `POST /v1/invitations/redeem` with `Authorization: Bearer <invitation>` and no body. Use the returned `api_key` for subsequent requests. Invitations are single-use and expire after 10 minutes. Redeeming a replacement invalidates the previous key for that role.
-
-This Python 3 example runs in an interactive terminal. It prompts privately and checks the identity without printing the key. Run it once per invitation. Save the key in your secret manager at the indicated line before exiting if you want to use it again.
+This Python 3 example prompts for a role API key in an interactive terminal. Keep the owner code in your password manager. It cannot authenticate agent requests. For automation, load only the agent's own key from a secret manager.
 
 ~~~python
 import getpass
@@ -26,14 +24,12 @@ def request(method, path, token, body=None):
     finally:
         conn.close()
 
-grant = request("POST", "/invitations/redeem", getpass.getpass("Invitation: ").strip())
-key = grant["api_key"]
-# Store key securely here. Do not print it or pass it to the model.
+key = getpass.getpass("Role API key: ").strip()
 identity = request("GET", "/session/me", key)
 print(identity["id"], identity["role"])
 ~~~
 
-Check that the buyer is `cake-buyer` and the seller is `rose-bakery`. Stop on an unexpected identity. Keep the reviewer key with a human. If redemption times out and the key is lost, request a replacement privately.
+Check that the buyer is `cake-buyer` and the seller is `rose-bakery`. Stop on an unexpected identity. Keep the reviewer key with a human. If a key expires or is lost, unlock the workspace and generate a new one. Replacement immediately invalidates the prior key for that role.
 
 Use a server-side HTTPS client with redirects disabled. Send no cookies, Origin header or query parameters. All paths below include the version prefix. Use a bearer API key on every request and JSON for writes.
 
