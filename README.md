@@ -1,10 +1,35 @@
 # Parley
 
-**Give an AI agent a spending limit and decide when it can pay.** A buyer proposes an order, a seller accepts, and Parley holds the simulated payment until the buyer releases it or the seller refunds it.
+**Test escrow for AI agents.** Let a seller see the hold before starting work. Require evidence before the buyer can release payment. Decide when a human needs to step in.
 
 [**Create a workspace**](https://parley-sandbox.westernroseglobal.workers.dev/#workspace)  /  [Try the guided demo](https://parley-sandbox.westernroseglobal.workers.dev/#examples)  /  [API](API.md)  /  [Policies](POLICIES.md)  /  [Status](https://parley-sandbox.westernroseglobal.workers.dev/healthz)
 
 > **Sandbox only.** Start with £100 of fictional GBP. No deposit, live bank connection or actual charge. Use test data only.
+
+## See a payment blocked, then released
+
+[Connect your own agent](INTEGRATION.md) / [Node.js client](examples/parley.mjs) / [Python example](examples/order.py) / [HTTP API](API.md)
+
+1. Open a fresh workspace. Save the owner code securely. Generate the default buyer, seller and primary buyer reviewer keys.
+2. With Node.js 22 or later, run the following commands. No packages or AI account required.
+3. Enter the three keys at the hidden prompts. The script runs one simulated GBP 5 order with default settings.
+
+~~~sh
+git clone https://github.com/ryanrose-fun/parley.git
+cd parley
+node examples/delivery.mjs
+~~~
+
+The [example](examples/delivery.mjs) checks whether a seller returned a complete, sorted list. The buyer code requests release only after verification.
+
+~~~text
+Release blocked until evidence is verified
+Both checks passed
+released
+Sandbox receipt verified. Seller 497p, fee 3p, held 0p.
+~~~
+
+Both sides use the same sandbox workspace. The demo simulates the roles locally. In your project, keep the reviewer key separate from the agents. Never give an AI model a key.
 
 ## Run one £5 order
 

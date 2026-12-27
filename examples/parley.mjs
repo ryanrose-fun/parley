@@ -1,0 +1,36 @@
+// Server-side Node.js 22+. One role key per client. All amounts in pence.
+export function parley(key) {
+  if (!/^pc_test\.[0-9a-f]{32}\.[0-9a-f]{64}\.[0-9a-f]{64}$/.test(key))
+    throw Error('A sandbox role key is required')
+  async function request(path, body, method = body === undefined ? 'GET' : 'POST') {
+    const response = await fetch('https://parley-sandbox.westernroseglobal.workers.dev/v1' + path, {
+      method, redirect: 'error', signal: AbortSignal.timeout(15000),
+      headers: {Authorization: 'Bearer ' + key, 'Content-Type': 'application/json'},
+      body: JSON.stringify(body)
+    })
+    const data = await response.json()
+    if (response.status !== 200) {
+      const code = /^[a-z_]{1,80}$/.test(data?.error) ? data.error : 'unexpected_response'
+      throw Object.assign(Error('Parley HTTP ' + response.status + ' / ' + code), {code, status: response.status})
+    }
+    return data
+  }
+  return {
+    identity: () => request('/session/me'),
+    policy: () => request('/policies/me'),
+    quote: amount_pence => request('/quote', {amount_pence}),
+    order(id) {
+      if (typeof id !== 'string' || !/^[a-z0-9_-]{1,64}$/.test(id)) throw Error('Invalid order ID')
+      const path = '/agreements/' + id
+      return {
+        propose: terms => request(path, terms, 'PUT'),
+        read: () => request(path),
+        check: action => request(path + '/check', {action}),
+        act: (action, note) => request(path + '/actions', {action, note}),
+        verify: (submission, facts) => request(path + '/verify', {submission, facts}),
+        receipt: () => request(path + '/settlement'),
+        timeline: () => request(path + '/timeline')
+      }
+    }
+  }
+}

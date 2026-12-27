@@ -207,3 +207,13 @@ Use the buyer or seller key with `GET /v1/agreements/{id}/settlement`. The sandb
 Check that `funded_pence` equals the sum of `held_pence`, `seller_pence`, `fee_pence` and `refunded_pence`. A full refund leaves the fee at zero.
 
 `journal` lists the booked entries in order. `routes` records fictional buyer and seller labels at funding. It is null before funding and individual labels are null for the default ledger. Changing a label later leaves previous receipts intact. All receipts have `sandbox: true` and `real_money: false`. They cannot confirm a bank transfer.
+
+## Refund a hold
+
+For an order in `funded` or `submitted`, the seller can check the action with `POST /v1/agreements/{id}/check` and then request a full refund with `POST /v1/agreements/{id}/actions`. Use the seller key and the same JSON for both requests.
+
+~~~json
+{"action":"refunded"}
+~~~
+
+Respect policy denials and reviewer requirements. Confirm the outcome with the settlement receipt. Do not retry on another order.
