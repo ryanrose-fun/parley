@@ -137,6 +137,18 @@ Read `decision.failures` on the agreement. A nonempty array lists failed rule in
 
 ## Human review
 
+A human can use [review.py](examples/review.py) from the cloned repository in a separate terminal. Keep the reviewer key out of the agent environment. Replace the order ID with the one printed by the agent.
+
+~~~sh
+python examples/review.py demo-0123456789abcdef funded
+~~~
+
+The command looks for one pending request for this order and action. Check the workspace, payee, routes, terms, amount in pence, fee and expiry. Type the exact approval or decline phrase shown. Press Enter to leave the request untouched. Each required reviewer uses their own key. If the status is `pending`, wait for the other reviewers. If it is `approved`, the agent can run its original resume command. A vote alone moves no funds.
+
+For release, verify the delivery independently and use `released` in place of `funded`. Stop on changed terms or an unexpected request. After an uncertain response, inspect the inbox before voting again.
+
+### HTTP integration
+
 For the default £85 order, expect `403 owner_required` on both **funded** and **released**. Handle each separately.
 
 1. Pause the buyer. A human uses the reviewer key to call `GET /v1/approvals/me`.

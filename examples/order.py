@@ -11,6 +11,10 @@ import warnings
 HOST = "parley-sandbox.westernroseglobal.workers.dev"
 
 
+class ReviewRequired(SystemExit):
+    """The agent must wait for a separate reviewer."""
+
+
 def request(key, method, path, body=None):
     conn = http.client.HTTPSConnection(HOST, timeout=20)
     try:
@@ -19,6 +23,8 @@ def request(key, method, path, body=None):
                       "User-Agent": "Parley-Quickstart/1.0"})
         response = conn.getresponse()
         data = json.load(response)
+        if response.status == 403 and data.get("error") == "owner_required":
+            raise ReviewRequired("Paused for human review.")
         if response.status != 200:
             raise SystemExit(f"Stopped. HTTP {response.status} / {data.get('error', 'unexpected response')}")
         return data
@@ -29,25 +35,37 @@ def request(key, method, path, body=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--resume", help="Existing demo order ID printed by this script")
+    parser.add_argument("--pair", help="Registered agent pair name")
+    parser.add_argument("--category", help="Category registered with the pair")
     args = parser.parse_args()
+    if (args.pair is None) != (args.category is None):
+        parser.error("Supply --pair and --category together.")
+    buyer_id, seller_id, category = "cake-buyer", "rose-bakery", "general"
+    options = ""
+    if args.pair is not None:
+        if not re.fullmatch(r"[a-z0-9_-]{1,24}", args.pair) or not re.fullmatch(r"[a-z0-9_-]{1,64}", args.category):
+            parser.error("Use the registered pair and category identifiers.")
+        buyer_id, seller_id = "agent-buyer-" + args.pair, "agent-seller-" + args.pair
+        category = args.category
+        options = f" --pair={args.pair} --category={category}"
     order = args.resume or "demo-" + secrets.token_hex(8)
     if not re.fullmatch(r"demo-[a-f0-9]{16}", order):
         parser.error("Use the exact demo ID from a previous run.")
     warnings.simplefilter("error", getpass.GetPassWarning)
-    buyer = getpass.getpass("Default buyer API key: ").strip()
-    seller = getpass.getpass("Default seller API key: ").strip()
-    for key, expected in [(buyer, "cake-buyer"), (seller, "rose-bakery")]:
+    buyer = getpass.getpass(f"{buyer_id} API key: ").strip()
+    seller = getpass.getpass(f"{seller_id} API key: ").strip()
+    for key, expected in [(buyer, buyer_id), (seller, seller_id)]:
         if not re.fullmatch(r"pc_test\.[0-9a-f]{32}\.[0-9a-f]{64}\.[0-9a-f]{64}", key):
             raise SystemExit("Use sandbox role keys only.")
         identity = request(key, "GET", "/session/me")
         if not identity["sandbox"] or identity["id"] != expected:
-            raise SystemExit(f"Expected the default {expected} sandbox key.")
+            raise SystemExit(f"Expected the {expected} sandbox key.")
     if buyer.split(".")[1] != seller.split(".")[1]:
         raise SystemExit("Use two keys from the same workspace.")
     path = "/agreements/" + order
-    print("Order", order, "| Resume with python examples/order.py --resume", order)
-    terms = {"buyer": "cake-buyer", "seller": "rose-bakery", "amount_pence": 500,
-             "category": "general", "condition": "Provide the fictional receipt DEMO-5"}
+    print("Order", order, "| Resume with python examples/order.py" + options + " --resume", order)
+    terms = {"buyer": buyer_id, "seller": seller_id, "amount_pence": 500,
+             "category": category, "condition": "Provide the fictional receipt DEMO-5"}
     if not args.resume:
         quote = request(buyer, "POST", "/quote", {"amount_pence": 500})
         if quote["buyer_total_pence"] != 500 or quote["seller_net_pence"] != 497:
@@ -77,7 +95,12 @@ def main():
             payload["note"] = "DEMO-5"
         if decision["decision"] == "approval":
             print("Requesting reviewer approval. After review, resume this same order.")
-        agreement = request(key, "POST", path + "/actions", payload)
+        try:
+            agreement = request(key, "POST", path + "/actions", payload)
+        except ReviewRequired:
+            print(f"Human reviewer command  python examples/review.py {order} {action}")
+            print("After approval, run the resume command above.")
+            raise
         print(agreement["history"][-1])
     if agreement["history"][-1] != "released":
         raise SystemExit("Order stopped at " + agreement["history"][-1])

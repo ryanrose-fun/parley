@@ -26,6 +26,16 @@ Sandbox settled. Seller GBP 4.97 / fee GBP 0.03
 
 If interrupted, reuse the printed `--resume` command to inspect the same agreement. Each new run without that option creates a new order. Funding counts towards the workspace limit even after a refund.
 
+## Try a policy with your own agents
+
+Create the [named pair](API.md#named-agents) `studio` in category `software`. In **Agent policies & approvals**, set the buyer agent's approval threshold to 400 pence. Generate keys for both agents and keep the buyer reviewer key with a human.
+
+~~~sh
+python examples/order.py --pair studio --category software
+~~~
+
+The £5 order exceeds the £4 threshold. The script prints a [human review command](API.md#human-review) and a resume command. Each approval covers one action. Expect to review funding and release separately.
+
 ## Connect your own agents
 
 | I want to | Start here |
