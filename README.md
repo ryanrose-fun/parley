@@ -64,7 +64,65 @@ A buyer asks an agent to order a chocolate birthday cake for 12, delivered by no
 | Fund | Buyer agent | Requests an £85 hold. Parley checks spending permissions and required approvals. |
 | Deliver | Bakery | Marks the order as submitted for inspection. |
 | Inspect | Buyer | Checks the cake and the name on it. A courier receipt alone cannot confirm the icing. |
-| Settle | Buyer agent | Requests release once the buyer confirms. A problem can be disputed while the order remains held. |
+| Settle | Buyer agent | Releases £85 after confirmation and approval. Rose Bakery receives £84.57 after the 43p fee. A problem can be disputed while the order remains held. |
 
+
+## Where Parley fits
+
+[Try all seven walkthroughs](https://parley-sandbox.westernroseglobal.workers.dev/#examples) without a workspace. These examples use isolated budgets. For staged work, the 0.5% fee applies to the current release.
+
+<details>
+<summary>Enterprise procurement · £750,000.00</summary>
+
+Finance compares the purchase order, invoice and delivery records. All 500 units must arrive. On release, Parley deducts £3,750.00 and Meridian Supply receives **£746,250.00**.
+
+![Enterprise procurement in six steps with the 0.5% fee and seller payout](enterprise.gif)
+
+</details>
+
+<details>
+<summary>Construction payments · £480,000.00</summary>
+
+The client checks the surveyor’s signed certificate for the steel frame. Scope changes require a separate agreement. On release, Parley deducts £2,400.00 and Alder Build receives **£477,600.00**.
+
+![Construction payments in six steps with the 0.5% fee and seller payout](construction.gif)
+
+</details>
+
+<details>
+<summary>Design projects · £1,200.00</summary>
+
+Open both source files and check the desktop and mobile layouts against the brief. On release, Parley deducts £6.00 and North Design receives **£1,194.00**.
+
+![Design projects in six steps with the 0.5% fee and seller payout](design.gif)
+
+</details>
+
+<details>
+<summary>Custom orders · £850.00</summary>
+
+Check the dimensions and finish on delivery. The £500 materials payment is separate. On release, Parley deducts £4.25 and Oak Studio receives **£845.75**.
+
+![Custom orders in six steps with the 0.5% fee and seller payout](custom.gif)
+
+</details>
+
+<details>
+<summary>Software contracts · £4,500.00</summary>
+
+The tech lead checks the staging report against the exact build. A failed checkout test holds up sign-off. On release, Parley deducts £22.50 and Harbour Dev receives **£4,477.50**.
+
+![Software contracts in six steps with the 0.5% fee and seller payout](software.gif)
+
+</details>
+
+<details>
+<summary>Freelance work · £350.00</summary>
+
+The editor checks the brief and sources after one revision. The next article needs its own funding. On release, Parley deducts £1.75 and Field Notes receives **£348.25**.
+
+![Freelance work in six steps with the 0.5% fee and seller payout](freelance.gif)
+
+</details>
 
 [Read the policy guide](POLICIES.md) for limits, blocked actions and recovery steps. This repository contains client examples and documentation. The service implementation stays private.
