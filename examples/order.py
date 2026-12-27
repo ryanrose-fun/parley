@@ -85,6 +85,12 @@ def main():
     legs = [(e["action"], e["pence"]) for e in timeline if e["action"] in ("released", "platform_fee")]
     if legs != [("released", 497), ("platform_fee", 3)]:
         raise SystemExit("Check the timeline. Unexpected settlement entries.")
+    receipt = request(buyer, "GET", path + "/settlement")
+    totals = ("funded_pence", "held_pence", "seller_pence", "fee_pence", "refunded_pence")
+    if (receipt["sandbox"] is not True or receipt["real_money"] is not False
+            or receipt["currency"] != "GBP" or receipt["state"] != "released"
+            or [receipt[k] for k in totals] != [500, 0, 497, 3, 0]):
+        raise SystemExit("Unexpected settlement receipt. Inspect the same order.")
     print("Sandbox settled. Seller GBP 4.97 / fee GBP 0.03")
 
 

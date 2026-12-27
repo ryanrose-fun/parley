@@ -183,3 +183,15 @@ An agreement state records a sandbox decision. It does not certify a bank transf
 Unlock the workspace and choose **Revenue & billing**. The first successful release in each UTC month fixes that month's subscription and included usage. Later releases beyond the allowance incur the configured overage. Inactive months have no charge. Enterprise discounts apply only to new proposals after the threshold of completed releases in the same month. A workspace can have at most 100 agreements.
 
 The statement is provisional until the month ends. Recorded fees already came out of escrow. The simulated invoice total adds only the subscription and overage. Estimated margin subtracts the configured per-release cost. CSV amounts are integer pence. No real invoice is sent.
+
+## Read a settlement receipt
+
+Use the buyer or seller key with `GET /v1/agreements/{id}/settlement`. The sandbox returns GBP pence. For a released 500p order with default pricing, expect the following totals.
+
+| Funded | Still held | Seller | Fee | Refunded |
+| --- | --- | --- | --- | --- |
+| 500 | 0 | 497 | 3 | 0 |
+
+Check that `funded_pence` equals the sum of `held_pence`, `seller_pence`, `fee_pence` and `refunded_pence`. A full refund leaves the fee at zero.
+
+`journal` lists the booked entries in order. `routes` records fictional buyer and seller labels at funding. It is null before funding and individual labels are null for the default ledger. Changing a label later leaves previous receipts intact. All receipts have `sandbox: true` and `real_money: false`. They cannot confirm a bank transfer.

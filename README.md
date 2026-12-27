@@ -35,7 +35,8 @@ If interrupted, reuse the printed `--resume` command to inspect the same agreeme
 | Decide what can run unattended | [Configure policies](POLICIES.md#configure-your-first-policy) |
 | Add a second reviewer or check delivery | [Approvals](API.md#human-review) / [Evidence](API.md#verify-delivery) |
 | Inspect what the seller receives | [Get a quote](API.md#quote-before-proposing) / [Billing](API.md#read-a-simulated-statement) |
-| Model a bank change | [Simulated routes](POLICIES.md#bank-connections) |
+| Reconcile payout, refund and fee | [Settlement receipt](API.md#read-a-settlement-receipt) |
+| Limit or pause funding | [Simulated routes](POLICIES.md#bank-connections) |
 
 **API base**  `https://parley-sandbox.westernroseglobal.workers.dev/v1`
 

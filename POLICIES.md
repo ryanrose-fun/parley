@@ -88,6 +88,10 @@ The original grant and every applicable rule must pass. An agent cannot override
 
 ## Bank connections
 
-The **Bank connections** panel is a routing simulation. Select a side and enter a fictional label such as `example-bank`. Changing the label updates the simulated account version and invalidates pending payment approvals. Finish open holds first. Disconnecting returns to the default simulated ledger.
+In **Bank connections**, choose buyer or seller, enter a fictional label such as `example-bank`, set the maximum debit in pence and choose a term of 1 to 168 hours. New labels default to 24 hours. Both sides must allow the full buyer debit, including any buyer-paid fee.
+
+Try a 499p limit on a 500p order. Check funding with `POST /v1/agreements/{id}/check` and `{"action":"funded"}`. Expect `route_limit` if no earlier rule blocks it. Raise the limit to 500p and check again. A pause returns `route_paused` and an expired term returns `route_expired`.
+
+Pausing stops new funding. Existing holds can still settle. Changes invalidate pending approvals. Finish open holds before saving a new term or returning to the default simulated ledger. Saving enables funding again. The default ledger removes the route restrictions and keeps the other policies.
 
 Do not enter real bank details or credentials. The sandbox does not connect to real bank accounts or initiate real transfers. These controls do not verify identity, guarantee delivery or provide recovery of actual funds.
