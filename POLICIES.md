@@ -52,7 +52,7 @@ At the default rate, a £50 order with a buyer-paid fee costs £50.25. Without a
 
 ## What requires human judgement
 
-Submission records a seller's claim. It cannot confirm the cake arrived or that the icing was correct. If the buyer disagrees, withhold release and raise a dispute while eligible. The public API has no dispute-resolution action. After a timeout, read the agreement and timeline before retrying. A fee entry can follow the release event.
+Submission records a seller's claim. It cannot confirm the cake arrived or that the icing was correct. If the buyer disagrees, withhold release and raise a dispute while eligible. For shared orders, follow the [dispute and seller voting guide](DISPUTES.md). Single-workspace demo agreements do not use these routes. After a timeout, read the agreement and timeline before retrying. A fee entry can follow the release event.
 
 ## Policy scopes
 

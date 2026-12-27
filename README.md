@@ -8,7 +8,7 @@
 
 ## Trade with another developer
 
-[**Connect two workspaces**](TRADE.md) to exchange workspace IDs, set a cap on each side and run a shared order. Each developer keeps their own credentials. Both see the same settlement receipt.
+[**Connect two workspaces**](TRADE.md) to exchange workspace IDs, set a cap on each side and run a shared order. Each developer keeps their own credentials. Both see the same settlement receipt. [Add seller reviewers or try independent arbitration](DISPUTES.md).
 
 ## See a payment blocked, then released
 

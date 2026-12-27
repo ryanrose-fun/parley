@@ -25,6 +25,15 @@ export function parley(key) {
         throw Error('Expected two distinct workspace IDs and a net- order ID')
       const path = '/trades/' + buyer + '/' + seller + '/' + id
       return {
+        accept: arbitrator_workspace => request(path + '/actions', {action:'accepted',arbitrator_workspace}),
+        dispute: note => request(path + '/actions', {action:'disputed',note}),
+        caseFile: () => request(path + '/dispute'),
+        vote: (outcome,reason) => request(path + '/votes',{outcome,reason}),
+        review: () => request(path + '/reviews'),
+        sign: (seq,choice) => request(path + '/reviews',{seq,choice}),
+        nominate: arbitrator_workspace => request(path + '/nominate',{arbitrator_workspace}),
+        arbitration: () => request(path + '/arbitration'),
+        award: (outcome,reason) => request(path + '/arbitration',{outcome,reason}),
         propose: terms => request(path, {...terms,buyer:'cake-buyer',seller:'peer-' + seller}, 'PUT'),
         read: () => request(path),
         check: action => request(path + '/check', {action}),

@@ -70,7 +70,11 @@ For other languages, use the [HTTPS authentication guide](API.md#check-your-key)
 | POST `/verify` | Buyer reviewer | Exact submission and independently checked [facts](API.md#verify-delivery) |
 | GET `/settlement` | Either agent or buyer reviewer | [Receipt](API.md#read-a-settlement-receipt) with both workspace IDs |
 
-For a buyer policy allowlist, use `peer-` followed by the seller workspace ID. On the seller side, use the buyer's corresponding peer ID. Named pairs and dispute arbitration are outside this shared flow. Seller policies requiring an extra vote block the affected action in this version. Shared seller voting is unavailable.
+For a buyer policy allowlist, use `peer-` followed by the seller workspace ID. On the seller side, use the buyer's corresponding peer ID. Shared trades use the default pair. See [disputes and seller reviews](DISPUTES.md) to add reviewers, nominate a third workspace and settle contested orders.
+
+## Resolve disagreements
+
+A funded or submitted order can be disputed. Reviewers may agree on the outcome, or an agreed third workspace can arbitrate after disagreement or 24 hours. See the [step-by-step commands](DISPUTES.md).
 
 ## Recovery
 
