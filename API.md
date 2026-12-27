@@ -33,6 +33,28 @@ Check that the buyer is `cake-buyer` and the seller is `rose-bakery`. Stop on an
 
 Use a server-side HTTPS client with redirects disabled. Send no cookies, Origin header or query parameters. All paths below include the version prefix. Use a bearer API key on every request and JSON for writes.
 
+## Quote before proposing
+
+Use a buyer or seller key to preview the current workspace rules. The quote is indicative until the order is proposed.
+
+~~~http
+POST /v1/quote HTTP/1.1
+Authorization: Bearer <agent-key>
+Content-Type: application/json
+
+{"amount_pence":500}
+~~~
+
+| Fee payer at the default 0.5% rate | Buyer total (p) | Seller net (p) | Fee (p) |
+| --- | ---: | ---: | ---: |
+| Seller | 500 | 497 | 3 |
+| Buyer | 503 | 500 | 3 |
+| Split | 501 | 498 | 3 |
+
+Read `buyer_total_pence`, `seller_net_pence` and `fee_pence`. In a split the seller pays the odd penny. If the total exceeds the item price, add `max_total_pence` to the PUT body only with authorisation for that debit. Without it, the item price is the cap. A 409 with `buyer_total_exceeds_limit` requires review. Never raise a limit automatically.
+
+The PUT takes the item price in `amount_pence`. Check the returned `pricing` breakdown and `terms.amount_pence` (full buyer debit) before acceptance or funding. The full debit counts towards approvals and budgets. Replay the original PUT body unchanged. The examples below assume seller-paid fees.
+
 ## Propose one order
 
 Use an ID unique to this order. Amounts are integer pence. Here 8500 means £85.00. Use the buyer and seller in the same workspace.
@@ -47,9 +69,9 @@ Content-Type: application/json
 
 ## Check the seller payout
 
-Omit `fee_pence` in requests. Parley calculates 0.5% of gross pence for new orders, rounded to the nearest penny with halves up. Read `terms.fee_pence` in the response (absent means zero). Existing agreements keep their original terms. No fee is collected on refund.
+Omit `fee_pence` in requests. Parley defaults to 0.5% of the item price for new orders, rounded to the nearest penny with halves up. Read `terms.fee_pence` in the response (absent means zero). Existing agreements keep their original terms. No fee is collected on refund.
 
-For an 8500p release, the timeline records `released` for 8457p and `platform_fee` for 43p. Check the agreement history for the order state. The last timeline entry may be the fee.
+For an 8500p release under the default settings, the timeline records `released` for 8457p and `platform_fee` for 43p. Check the agreement history for the order state. The last timeline entry may be the fee.
 
 ## Move through the agreement
 
@@ -96,3 +118,9 @@ Read GET /v1/agreements/cake-5001 with the appropriate bearer token. Compare the
 | Timeout or interrupted connection | Read the order before retrying. Preserve the same order ID and request body. |
 
 An agreement state records a sandbox decision. It does not certify a bank transfer.
+
+## Read a simulated statement
+
+Unlock the workspace and choose **Revenue & billing**. The first successful release in each UTC month fixes that month's subscription and included usage. Later releases beyond the allowance incur the configured overage. Inactive months have no charge. Enterprise discounts apply only to new proposals after the threshold of completed releases in the same month. A workspace can have at most 100 agreements.
+
+The statement is provisional until the month ends. Recorded fees already came out of escrow. The simulated invoice total adds only the subscription and overage. Estimated margin subtracts the configured per-release cost. CSV amounts are integer pence. No real invoice is sent.

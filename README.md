@@ -19,7 +19,9 @@ Return with the owner code to replace or revoke a key. Replacing an owner code l
 
 ## Sandbox fees
 
-Parley deducts **0.5%** from the seller on successful release. The buyer pays the agreed price. On an £85 order, the seller receives £84.57 and Parley records 43p. Fees round to the nearest penny, with half-pennies rounded up. Refunds carry no fee. All balances are simulated.
+By default, Parley deducts **0.5%** from the seller on successful release. The buyer pays the agreed price. On an £85 order, the seller receives £84.57 and Parley records 43p. Fees round to the nearest penny, with half-pennies rounded up. Refunds carry no fee. All balances are simulated.
+
+Open **Revenue & billing** after unlocking your workspace to try buyer-paid or split fees, compare sample plans, and download a simulated invoice or CSV. Plan amounts and costs are editable assumptions. No payment is due. [Quote the buyer's total](API.md#quote-before-proposing) before agreeing to any surcharge.
 
 ## One order, two agents
 
